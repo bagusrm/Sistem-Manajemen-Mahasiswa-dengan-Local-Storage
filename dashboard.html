@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - Sistem Manajemen Data Mahasiswa</title>
+  <meta name="description" content="Dashboard pengelolaan data mahasiswa. Tambah, edit, hapus, dan cari data mahasiswa dengan mudah." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL FORM MAHASISWA -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Tambah Data Mahasiswa</h3>
+      <button class="modal-close" id="modalCloseBtn" aria-label="Tutup">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="formMahasiswa" novalidate>
+        <input type="hidden" id="editIndex" value="" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fieldNim">NIM</label>
+            <input type="text" id="fieldNim" class="form-control" placeholder="Contoh: 2021001001" maxlength="12" />
+            <div class="invalid-feedback" id="errNim">NIM wajib diisi (minimal 8 karakter).</div>
+          </div>
+          <div class="form-group">
+            <label for="fieldSemester">Semester</label>
+            <select id="fieldSemester" class="form-control">
+              <option value="">-- Pilih Semester --</option>
+              <option value="1">Semester 1</option>
+              <option value="2">Semester 2</option>
+              <option value="3">Semester 3</option>
+              <option value="4">Semester 4</option>
+              <option value="5">Semester 5</option>
+              <option value="6">Semester 6</option>
+              <option value="7">Semester 7</option>
+              <option value="8">Semester 8</option>
+            </select>
+            <div class="invalid-feedback" id="errSemester">Semester wajib dipilih.</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fieldNama">Nama Lengkap</label>
+          <input type="text" id="fieldNama" class="form-control" placeholder="Masukkan nama lengkap mahasiswa" />
+          <div class="invalid-feedback" id="errNama">Nama lengkap wajib diisi (minimal 3 karakter).</div>
+        </div>
+        <div class="form-group">
+          <label for="fieldJurusan">Program Studi / Jurusan</label>
+          <select id="fieldJurusan" class="form-control">
+            <option value="">-- Pilih Jurusan --</option>
+            <option value="Teknik Informatika">Teknik Informatika</option>
+            <option value="Sistem Informasi">Sistem Informasi</option>
+            <option value="Teknik Elektro">Teknik Elektro</option>
+            <option value="Teknik Sipil">Teknik Sipil</option>
+            <option value="Manajemen">Manajemen</option>
+            <option value="Akuntansi">Akuntansi</option>
+            <option value="Hukum">Hukum</option>
+            <option value="Pendidikan Matematika">Pendidikan Matematika</option>
+            <option value="Kedokteran">Kedokteran</option>
+          </select>
+          <div class="invalid-feedback" id="errJurusan">Jurusan wajib dipilih.</div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnBatalModal">Batal</button>
+      <button class="btn btn-primary" id="btnSimpan">Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div class="modal-overlay confirm-dialog" id="confirmOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Konfirmasi Hapus</h3>
+      <button class="modal-close" id="confirmCloseBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text">Apakah Anda yakin ingin menghapus data mahasiswa <strong id="confirmName"></strong>? Tindakan ini tidak dapat dibatalkan.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnBatalHapus">Batal</button>
+      <button class="btn btn-danger" id="btnKonfirmasiHapus">Hapus Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD LAYOUT -->
+<div class="dashboard-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <div class="logo-mark">S</div>
+        <span>Sistem Manajemen<br>Mahasiswa</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+
+      <a class="nav-item active" href="#" id="navDashboard" onclick="showPage('dashboard')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <a class="nav-item" href="#" id="navData" onclick="showPage('data')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+        Data Mahasiswa
+      </a>
+
+      <div class="nav-section-label" style="margin-top:8px;">Pengaturan</div>
+
+      <a class="nav-item" href="#" onclick="doLogout()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Keluar
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div style="font-size:11px; color:rgba(255,255,255,0.3); line-height:1.6;">
+        Sistem Manajemen Data<br>Mahasiswa &copy; 2025
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard Utama</div>
+      <div class="topbar-right">
+        <div class="user-badge">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <span id="userNameDisplay">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE: DASHBOARD -->
+    <div id="pageDashboard" class="page-content">
+      <div class="page-header">
+        <div class="breadcrumb">
+          <a href="#">Beranda</a>
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          <span>Dashboard</span>
+        </div>
+        <h2>Dashboard Utama</h2>
+        <p>Ringkasan data mahasiswa yang terdaftar dalam sistem.</p>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+          <div class="stat-icon primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Total Mahasiswa</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon accent">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="statJurusan">0</div>
+            <div class="stat-label">Jurusan Terdaftar</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="statAktif">0</div>
+            <div class="stat-label">Mahasiswa Aktif</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value" id="statBaru">0</div>
+            <div class="stat-label">Ditambahkan Hari Ini</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Data Mahasiswa Terbaru</div>
+            <div class="card-subtitle">5 data mahasiswa yang terakhir ditambahkan</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="showPage('data')">
+            Lihat Semua
+          </button>
+        </div>
+        <div class="table-wrapper">
+          <table id="recentTable">
+            <thead>
+              <tr>
+                <th>NIM</th>
+                <th>Nama Lengkap</th>
+                <th>Jurusan</th>
+                <th>Semester</th>
+              </tr>
+            </thead>
+            <tbody id="recentBody">
+              <tr><td colspan="4"><div class="empty-state"><p>Belum ada data mahasiswa.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DATA MAHASISWA -->
+    <div id="pageData" class="page-content" style="display:none;">
+      <div class="page-header">
+        <div class="breadcrumb">
+          <a href="#" onclick="showPage('dashboard')">Beranda</a>
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          <span>Data Mahasiswa</span>
+        </div>
+        <h2>Data Mahasiswa</h2>
+        <p>Kelola seluruh data mahasiswa yang terdaftar dalam sistem.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Tabel Data Mahasiswa</div>
+            <div class="card-subtitle" id="tableSubtitle">Menampilkan semua data</div>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="searchInput" placeholder="Cari NIM, nama, jurusan..." />
+            </div>
+            <select class="form-control" id="filterJurusan" style="width:auto; font-size:13px; padding:9px 30px 9px 12px;">
+              <option value="">Semua Jurusan</option>
+              <option value="Teknik Informatika">Teknik Informatika</option>
+              <option value="Sistem Informasi">Sistem Informasi</option>
+              <option value="Teknik Elektro">Teknik Elektro</option>
+              <option value="Teknik Sipil">Teknik Sipil</option>
+              <option value="Manajemen">Manajemen</option>
+              <option value="Akuntansi">Akuntansi</option>
+              <option value="Hukum">Hukum</option>
+              <option value="Pendidikan Matematika">Pendidikan Matematika</option>
+              <option value="Kedokteran">Kedokteran</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="btnExport" onclick="exportCSV()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Export CSV
+            </button>
+            <button class="btn btn-primary btn-sm" id="btnTambah" onclick="openAddModal()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Tambah Mahasiswa
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px;">#</th>
+                <th>NIM</th>
+                <th>Nama Lengkap</th>
+                <th>Jurusan</th>
+                <th>Semester</th>
+                <th style="width:120px; text-align:center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dataBody">
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                    <p>Belum ada data mahasiswa. Klik <strong>Tambah Mahasiswa</strong> untuk menambahkan data baru.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="paginationArea" style="display:none;">
+          <div class="pagination-info" id="paginationInfo"></div>
+          <div class="pagination-controls" id="paginationControls"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      Dikembangkan oleh <strong>Tim Pengembang</strong> &mdash; Sistem Manajemen Data Mahasiswa &copy; 2025. Hak cipta dilindungi undang-undang.
+    </footer>
+
+  </div><!-- /main-content -->
+</div><!-- /dashboard-layout -->
+
+<script src="script.js"></script>
+</body>
+</html>

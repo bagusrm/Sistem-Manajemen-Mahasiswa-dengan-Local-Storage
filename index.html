@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk - Sistem Manajemen Data Mahasiswa</title>
+  <meta name="description" content="Halaman masuk untuk Sistem Manajemen Data Mahasiswa berbasis web. Akses dashboard pengelolaan data mahasiswa Anda." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-page">
+
+  <!-- LEFT PANEL -->
+  <div class="login-left">
+    <div class="login-brand">
+      <div class="logo-mark">S</div>
+      <h1>Sistem Manajemen<br>Data Mahasiswa</h1>
+      <div class="login-divider"></div>
+      <p>Platform pengelolaan data mahasiswa<br>yang terintegrasi dan terpercaya</p>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Selamat Datang</h2>
+      <p class="subtitle">Masuk untuk mengakses sistem manajemen data</p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="loginUser">Nama Pengguna</label>
+          <input
+            type="text"
+            id="loginUser"
+            class="form-control"
+            placeholder="Masukkan nama pengguna"
+            autocomplete="username"
+          />
+          <div class="invalid-feedback" id="loginUserError">Nama pengguna tidak boleh kosong.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass">Kata Sandi</label>
+          <input
+            type="password"
+            id="loginPass"
+            class="form-control"
+            placeholder="Masukkan kata sandi"
+            autocomplete="current-password"
+          />
+          <div class="invalid-feedback" id="loginPassError">Kata sandi tidak boleh kosong.</div>
+        </div>
+
+        <div id="loginAlert" style="display:none; margin-bottom:16px; padding:10px 14px; border-radius:7px; font-size:13px; background:#fde8e8; color:#9b2226; border-left:3px solid #9b2226;"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+          Masuk
+        </button>
+      </form>
+
+      <hr class="divider" style="margin-top:28px;" />
+      <p style="font-size:11.5px; color:var(--text-muted); text-align:center; line-height:1.7;">
+        Demo: gunakan <strong style="color:var(--primary);">admin</strong> / <strong style="color:var(--primary);">admin123</strong><br>
+        untuk mengakses sistem.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = document.getElementById('loginUser');
+      const pass = document.getElementById('loginPass');
+      const alert = document.getElementById('loginAlert');
+      let valid = true;
+
+      user.classList.remove('is-invalid');
+      pass.classList.remove('is-invalid');
+      alert.style.display = 'none';
+
+      if (!user.value.trim()) { user.classList.add('is-invalid'); valid = false; }
+      if (!pass.value.trim()) { pass.classList.add('is-invalid'); valid = false; }
+      if (!valid) return;
+
+      if (user.value.trim() === 'admin' && pass.value === 'admin123') {
+        sessionStorage.setItem('loggedIn', '1');
+        sessionStorage.setItem('username', user.value.trim());
+        window.location.href = 'dashboard.html';
+      } else {
+        alert.textContent = 'Nama pengguna atau kata sandi salah. Silakan coba kembali.';
+        alert.style.display = 'block';
+        pass.value = '';
+      }
+    });
+  </script>
+</body>
+</html>
